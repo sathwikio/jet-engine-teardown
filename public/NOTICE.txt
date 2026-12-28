@@ -1,0 +1,10 @@
+Jet Engine Teardown
+Copyright 2026 Sathwik Golamari
+
+This product includes software developed by the three.js project (MIT License),
+the D3 project (ISC License), and other third-party dependencies listed in
+THIRD-PARTY-NOTICES.md and public/CFD-LICENSES.txt.
+
+Rolls-Royce and Trent are trademarks of Rolls-Royce plc. This project is an
+independent educational work and is not affiliated with, sponsored by, or
+endorsed by Rolls-Royce plc.

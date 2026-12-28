@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler",
+    "strict": true, "noUnusedLocals": false, "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true, "isolatedModules": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"], "types": []
+  },
+  "include": ["src", "vite.config.ts"]
+}

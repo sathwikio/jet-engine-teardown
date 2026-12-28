@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Jet Engine Teardown — Rolls-Royce Trent 1000 (Representative)</title>
+<meta name="description" content="Independent educational 3D teardown of a representative Rolls-Royce Trent 1000 three-spool turbofan. Not affiliated with or endorsed by Rolls-Royce plc. Not maintenance documentation." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='none' stroke='%2374B9FF' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2374B9FF'/%3E%3C/svg%3E" />
+<style>
+  #loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0B1017;transition:opacity .35s ease,visibility .35s ease}
+  #loader.ready{opacity:0;visibility:hidden;pointer-events:none}
+  .loader-box{display:flex;flex-direction:column;align-items:center;gap:12px;color:#E8EDF4;font:13px/1.4 system-ui,-apple-system,sans-serif}
+  .loader-ring{width:40px;height:40px;border-radius:50%;border:2px solid #263447;border-top-color:#74B9FF;animation:spin .85s linear infinite}
+  .loader-sub{color:#9CAABD;font-size:11.5px;letter-spacing:.04em}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="loader" role="status" aria-live="polite" aria-label="Loading 3D jet engine exhibit">
+  <div class="loader-box">
+    <div class="loader-ring" aria-hidden="true"></div>
+    <div>Rolls-Royce Trent 1000 Teardown</div>
+    <div class="loader-sub">Building parametric 3D assembly…</div>
+  </div>
+</div>
+
+<div id="app">
+  <div id="illustration" hidden>Illustrative particles · Open CFD for calculated flow</div>
+  <canvas id="gl" aria-label="Interactive 3D model of a Rolls-Royce Trent 1000 turbofan. Drag to orbit, scroll to zoom, click a component to inspect it."></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="#E8EDF4" stroke-width="2"/><g stroke="#E8EDF4" stroke-width="2.4" stroke-linecap="round"><path d="M24 24 L24 6"/><path d="M24 24 L36 10"/><path d="M24 24 L41 20"/><path d="M24 24 L41 30"/><path d="M24 24 L35 39"/><path d="M24 24 L24 42"/><path d="M24 24 L12 38"/><path d="M24 24 L7 29"/><path d="M24 24 L8 19"/><path d="M24 24 L14 9"/></g><circle cx="24" cy="24" r="3.4" fill="#E8EDF4"/></svg>
+      <div class="brand-text">
+        <h1>Jet Engine Teardown</h1>
+        <p>Rolls-Royce Trent 1000 (Representative)</p>
+      </div>
+    </div>
+
+    <nav class="modes" aria-label="Exhibit modes">
+      <button type="button" data-mode="explore" class="active" aria-pressed="true">Explore</button>
+      <button type="button" data-mode="teardown" aria-pressed="false">Teardown</button>
+      <button type="button" data-mode="cross-section" aria-pressed="false">Cross-section</button>
+      <button type="button" data-mode="flow" aria-pressed="false">Flow</button>
+      <button type="button" id="openCFD" aria-haspopup="dialog">CFD</button>
+      <button type="button" data-mode="info" aria-pressed="false">Info</button>
+    </nav>
+
+    <div class="top-actions">
+      <label class="view-select-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Z M12 22V12 M3 7l9 5 9-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <select id="viewSelect" aria-label="Camera view">
+          <option value="exploded" selected>Exploded View</option>
+          <option value="assembled">Assembled View</option>
+          <option value="cutaway">Cutaway View</option>
+          <option value="front">Front View</option>
+          <option value="side">Side View</option>
+          <option value="rear">Rear View</option>
+        </select>
+      </label>
+      <button type="button" id="spinBtn" class="spin-btn" aria-label="Toggle rotor animation" aria-pressed="false" title="Toggle rotor animation">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 8.48 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M21 3v6h-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>Spin</span>
+      </button>
+      <button type="button" id="fullscreenBtn" class="icon-btn" aria-label="Toggle fullscreen" title="Fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <aside id="infoPanel" aria-live="polite">
+    <div class="panel-header">
+      <span class="collapsed-title" id="collapsedTitle">Fan</span>
+      <button type="button" id="panelToggle" class="panel-toggle" aria-expanded="true" aria-controls="infoBody" aria-label="Toggle component details" title="Collapse panel">‹</button>
+    </div>
+    <div id="infoBody">
+      <p class="info-kicker" id="infoKicker">Selected component</p>
+      <h2 id="infoName">Fan</h2>
+      <p class="info-spool" id="infoSpool">LP · 2,683 rpm</p>
+      <p class="info-blurb" id="infoBlurb"></p>
+      <dl class="info-details">
+        <div class="row"><dt>Function</dt><dd id="infoFunc"></dd></div>
+        <div class="row"><dt>Operating principle</dt><dd id="infoPrinciple"></dd></div>
+        <div class="row"><dt>Position</dt><dd id="infoPosition"></dd></div>
+        <div class="row"><dt>Material</dt><dd id="infoMaterial"></dd></div>
+      </dl>
+      <dl class="info-specs" id="infoSpecs"></dl>
+      <p class="info-meta" id="infoMeta"></p>
+    </div>
+  </aside>
+  <script>if(innerWidth<760){var p=document.getElementById('infoPanel');if(p){p.classList.add('collapsed');var t=document.getElementById('panelToggle');if(t)t.setAttribute('aria-expanded','false');}}</script>
+
+  <section id="insetPanel" aria-label="Cutaway overview">
+    <div class="inset-head"><span>Engine (Cutaway)</span></div>
+    <button type="button" id="insetPrev" class="inset-arrow left" aria-label="Rotate cutaway preview left">‹</button>
+    <canvas id="insetCanvas" aria-hidden="true"></canvas>
+    <button type="button" id="insetNext" class="inset-arrow right" aria-label="Rotate cutaway preview right">›</button>
+  </section>
+
+  <div class="timeline" role="group" aria-label="Teardown timeline">
+    <button type="button" id="playBtn" class="play-btn" aria-label="Play teardown animation" aria-pressed="false">
+      <svg id="playIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5-13-7.5Z" fill="currentColor"/></svg>
+      <svg id="pauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+    </button>
+    <div class="timeline-main">
+      <input id="timelineRange" type="range" min="0" max="1000" value="750" step="1" aria-label="Teardown timeline: assembled to components" />
+      <div class="timeline-stops" id="timelineStops">
+        <button type="button" data-stop="0">Assembled</button>
+        <button type="button" data-stop="0.25">Nacelle Off</button>
+        <button type="button" data-stop="0.5">Modules</button>
+        <button type="button" data-stop="0.75" class="active">Exploded</button>
+        <button type="button" data-stop="1">Components</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">Select any engine component to explore its function and technical details.</p>
+  <div id="hoverTip" role="status" aria-live="polite"></div>
+  <p class="disclaimer">Independent educational representative model — not maintenance documentation or certified CAD. Not affiliated with or endorsed by Rolls-Royce plc; Rolls-Royce and Trent are trademarks of Rolls-Royce plc.</p>
+</div>
+<script type="module" src="/src/main.ts"></script>
+<section id="duct" hidden aria-label="3D CFD controls">
+  <button id="exitDuct">Close ×</button><strong>Duct flow</strong>
+  <p>Potential flow · Prescribed inlet<br> No blade forces or heat</p>
+  <select id="scalar" aria-label="Field"><option value="speed">Speed</option><option value="axial">Axial</option><option value="radial">Radial</option><option value="swirl">Azimuthal</option></select>
+  <select id="sectionType" aria-label="Section"><option value="plane">Longitudinal</option><option value="ring">Annular</option><option value="paths" selected>Streamlines</option><option value="skin">Hub surface</option></select>
+  <div class="bar"></div>
+  <select id="coverage" aria-label="Streamline coverage"><option value="front">Front paths</option><option value="full">All paths</option><option value="none">No paths</option></select>
+  <select id="passage" aria-label="Visible passages"><option value="both">Both passages</option><option value="core">Core only</option><option value="bypass">Bypass only</option></select>
+  <label hidden>Slice <span id="stationValue"></span> m <input id="station" type="range" min="-1.30" max="2.16" step=".02" value=".5"></label>
+  <label title="Undistorted inlet angle at the radius dividing the inlet area in half">Swirl <span id="angleValue"></span>° <input id="angle" type="range" min="-45" max="45" step="1" value="32"></label>
+  <label title="Amplitude of the first circumferential harmonic of axial inlet velocity">Distortion <span id="skewValue"></span>% <input id="skew" type="range" min="0" max="40" step="5" value="25"></label>
+  <label>Flow <span id="volumeValue"></span> m³/s <input id="volume" type="range" min="6" max="16" value="12"></label>
+  <label>Bypass <span id="ratioValue"></span>∶1 <input id="ratio" type="range" min="6" max="14" value="10"></label>
+  <output></output>
+</section>
+<dialog id="cfd" aria-labelledby="cfdTitle">
+  <form method="dialog"><button aria-label="Close CFD">Close ×</button></form>
+  <small>STEADY CFD　 /　 CORE EXHAUST</small>
+  <button id="enterDuct">Explore 3D flow →</button><h2 id="cfdTitle">Plug to casing</h2>
+  <p>Calculated potential flow in the assembled model. Hypothetical inlet. No struts, viscosity or swirl. Not Trent performance data.</p>
+  <div role="status">Loading field…</div>
+  <section hidden>
+    <label>Field <select><option>Speed</option><option>Axial velocity</option><option>Radial velocity</option></select></label>
+    <label>Inlet <select id="inlet">
+      <option value="offline">Offline · 30 m/s</option>
+      <option value="axial">Live · axial</option>
+      <option value="0">Live · uniform</option>
+      <option value="0.4">Live · plug bias</option>
+      <option value="-0.4">Live · casing bias</option>
+    </select></label>
+    <div id="speedControl" hidden><label>Mean <input type="range" min="10" max="30" step="5" value="30" id="mean"> <span id="meanValue">30</span> m/s</label></div>
+    <div id="quality" role="status"></div>
+    <div class="plot"><canvas width="666" height="856" tabindex="0" aria-label="Flow field. Use arrow keys to probe."></canvas><i></i></div>
+    <div class="scale"></div>
+    <output></output>
+    <p>Tap, drag or use arrow keys. Flow left to right, radius upward. Axial scale ×3. Corner peaks depend on mesh resolution.</p>
+  </section>
+</dialog>
+</body>
+</html>
